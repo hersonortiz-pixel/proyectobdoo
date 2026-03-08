@@ -1,0 +1,35 @@
+{% extends 'libreria_app/base.html' %}
+
+{% block title %}Carrito - TodoLibros{% endblock %}
+
+{% block content %}
+    <h1 class="text-center mb-4">Tu Carrito</h1>
+    {% if carrito %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Libro</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Subtotal</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in carrito %}
+                    <tr>
+                        <td>{{ item.titulo }}</td>
+                        <td>{{ item.cantidad }}</td>
+                        <td>L{{ item.precio }}</td>
+                        <td>L{{ item.precio|floatformat:2 }}</td>  
+                        <td><a href="{% url 'remover_del_carrito' forloop.counter0 %}" class="btn btn-danger">Remover</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <h3>Total: L{{ total }}</h3>
+        <a href="{% url 'checkout' %}" class="btn btn-success btn-lg">Proceder al Checkout</a>
+    {% else %}
+        <p class="text-center">Tu carrito está vacío.</p>
+    {% endif %}
+{% endblock %}

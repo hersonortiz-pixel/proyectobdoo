@@ -1,0 +1,101 @@
+{% extends "libreria_app/base.html" %}
+{% block title %}Catálogo Completo - TodoLibros{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="intro">
+    <h1>📚 Catálogo Completo</h1>
+    <p>Explora todos nuestros {{ page_obj.paginator.count }} libros disponibles. ¡Envíos a todo el país!</p>
+    <div style="margin-top:16px">
+      <a href="{% url 'index' %}" class="btn ghost">← Volver al inicio</a>
+      {% if request.GET.q %}
+        <a href="{% url 'catalogo' %}" class="btn primary">Ver todos</a>
+      {% endif %}
+    </div>
+  </div>
+  <div>
+    <div style="font-size:4rem;text-align:center">
+      📖
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="search">
+    <form method="get" action="{% url 'catalogo' %}" style="display:flex;width:100%">
+      <input type="search" name="q" placeholder="Buscar libro, autor, ISBN..." 
+             value="{{ request.GET.q|default:'' }}" style="flex:1">
+      <button type="submit" class="btn primary" style="margin-left:8px">Buscar</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid">
+  {% for libro in libros %}
+  <article class="card">
+    <div class="thumb">
+      {% if libro.imagenurl %}
+        <img src="{{ libro.imagenurl }}" alt="{{ libro.titulo }}" style="width:100%;height:100%;object-fit:cover;">
+      {% else %}
+        <div style="width:100%;height:100%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#666;font-size:14px;">
+          {{ libro.titulo|truncatechars:20 }}
+        </div>
+      {% endif %}
+    </div>
+    <div class="meta">
+      <div class="title">{{ libro.titulo }}</div>
+      <div class="author">
+        {% for autor in libro.autores.all %}{{ autor }}{% if not forloop.last %}, {% endif %}{% empty %}Autor no disponible{% endfor %}
+      </div>
+      <div class="price">L{{ libro.precio }}</div>
+      <small class="{% if libro.stock == 0 %}text-danger{% elif libro.stock <= 5 %}text-warning{% else %}text-success{% endif %}">
+        {% if libro.stock == 0 %}
+          ❌ Agotado
+        {% elif libro.stock <= 5 %}
+          ⚠️ Últimas {{ libro.stock }} unidades
+        {% else %}
+          ✅ Stock: {{ libro.stock }}
+        {% endif %}
+      </small>
+    </div>
+    <div class="actions">
+      <a href="{% url 'libro_detail' libro.pk %}" class="btn ghost">Detalle</a>
+      {% if libro.stock > 0 %}
+        <a href="{% url 'agregar_al_carrito' libro.pk %}" class="btn primary">Agregar</a>
+      {% else %}
+        <button class="btn" disabled>Sin stock</button>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <div style="grid-column:1/-1;text-align:center;padding:60px">
+    <h3>No se encontraron libros</h3>
+    {% if request.GET.q %}
+      <p>No hay resultados para "{{ request.GET.q }}"</p>
+    {% endif %}
+    <a href="{% url 'catalogo' %}" class="btn primary">Ver todos los libros</a>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Paginación -->
+{% if page_obj.has_other_pages %}
+<div style="margin-top:40px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="btn ghost">
+      ← Anterior
+    </a>
+  {% endif %}
+  
+  <span style="color:var(--muted)">
+    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+  </span>
+  
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="btn ghost">
+      Siguiente →
+    </a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

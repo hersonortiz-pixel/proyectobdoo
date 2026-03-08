@@ -1,0 +1,21 @@
+{% extends 'libreria_app/base.html' %}
+
+{% block title %}{{ libro.titulo }} - TodoLibros{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-4">
+            <img src="https://via.placeholder.com/300x400?text={{ libro.titulo }}" class="img-fluid" alt="{{ libro.titulo }}">
+        </div>
+        <div class="col-md-8">
+            <h1>{{ libro.titulo }}</h1>
+            <p><strong>ISBN:</strong> {{ libro.isbn }}</p>
+            <p><strong>Editorial:</strong> {{ libro.editorialid }}</p>
+            <p><strong>Categoría:</strong> {{ libro.categoriaid }}</p>
+            <p><strong>Autores:</strong> {% for autor in libro.autores.all %}{{ autor }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+            <p><strong>Precio:</strong> ${{ libro.precio }}</p>
+            <p><strong>Stock:</strong> {{ libro.stock }}</p>
+            <a href="{% url 'agregar_al_carrito' libro.pk %}" class="btn btn-primary btn-lg">Agregar al Carrito</a>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "libreria_app/base.html" %}
+{% block title %}Catálogo - TodoLibros{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="intro">
+    <h1>TodoLibros — Tu librería en línea</h1>
+    <p>Explora más de mil títulos disponibles. ¡Envíos a todo el país!</p>
+    <div style="margin-top:16px">
+      <a href="{% url 'catalogo' %}" class="btn primary">Ver Catálogo Completo</a>
+    </div>
+  </div>
+  <div>
+    <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=400&h=250&fit=crop&q=80" 
+         alt="Biblioteca TodoLibros" 
+         style="width:400px;height:250px;object-fit:cover;border-radius:16px">
+  </div>
+</div>
+
+<div class="controls">
+  <div class="search">
+    <input type="search" placeholder="Buscar libro, autor, ISBN..." hx-get="{% url 'index' %}" hx-target="#libros-grid" hx-trigger="keyup changed delay:500ms">
+    <button class="btn ghost">Limpiar</button>
+  </div>
+</div>
+
+<div id="libros-grid" class="grid">
+  {% for libro in object_list %}
+  <article class="card">
+<div class="thumb">
+  {% if libro.imagenurl %}
+    <img src="{{ libro.imagenurl }}" alt="{{ libro.titulo }}" style="width:100%;height:100%;object-fit:cover;">
+  {% else %}
+    <div style="width:100%;height:100%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#666;font-size:14px;">
+      {{ libro.titulo|truncatechars:20 }}
+    </div>
+  {% endif %}
+</div>
+    <div class="meta">
+      <div class="title">{{ libro.titulo }}</div>
+      <div class="author">
+        {% for autor in libro.autores.all %}{{ autor }}{% if not forloop.last %}, {% endif %}{% endfor %}
+      </div>
+      <div class="price">L{{ libro.precio }}</div>
+      <small class="{% if libro.stock <= 5 %}text-danger{% else %}text-success{% endif %}">
+        Stock: {{ libro.stock }}
+      </small>
+    </div>
+    <div class="actions">
+      <a href="{% url 'libro_detail' libro.pk %}" class="btn ghost">Detalle</a>
+      {% if libro.stock > 0 %}
+        <a href="{% url 'agregar_al_carrito' libro.pk %}" class="btn primary">Agregar</a>
+      {% else %}
+        <button class="btn" disabled>Sin stock</button>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <div style="grid-column:1/-1;text-align:center;padding:60px">
+    <h3>No hay libros disponibles</h3>
+    <a href="/admin/" class="btn primary">Ir al Admin y agregar</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
